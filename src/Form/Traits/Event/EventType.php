@@ -14,6 +14,7 @@ namespace App\Form\Traits\Event;
 use App\Entity\Clinic;
 use App\Entity\Doctor;
 use App\Form\Base\BaseAbstractType;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -23,9 +24,17 @@ class EventType extends BaseAbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
-        $builder->add('clinic', EntityType::class, ['class' => Clinic::class, 'translation_domain' => 'entity_clinic', 'label' => 'entity.name', 'required' => false]);
+        $builder->add('clinic', EntityType::class, [
+            'class' => Clinic::class,
+            'translation_domain' => 'entity_clinic',
+            'label' => 'entity.name',
+            'required' => false,
+            'query_builder' => function (EntityRepository $er) {
+                return $er->createQueryBuilder('c')
+                    ->orderBy('c.name', 'ASC');
+            }
+        ]);
         $builder->add('doctor', EntityType::class, ['class' => Doctor::class, 'translation_domain' => 'entity_doctor', 'label' => 'entity.name', 'required' => false]);
-        $builder->add('eventType', ChoiceType::class, \App\Enum\EventType::getBuilderArguments());
     }
 
     public function configureOptions(OptionsResolver $resolver)
