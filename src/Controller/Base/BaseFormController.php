@@ -61,7 +61,7 @@ class BaseFormController extends BaseDoctrineController
         $myOnSuccessCallable = function ($form) use ($defaultEntity, $beforeCreateCallable, $successfulText, $formType, $startEntity, $buttonLabel) {
             $manager = $this->getDoctrine()->getManager();
 
-            if (!\is_callable($beforeCreateCallable) || false !== $beforeCreateCallable($manager)) {
+            if (!\is_callable($beforeCreateCallable) || false !== $beforeCreateCallable($manager, $startEntity)) {
                 $manager->persist($defaultEntity);
                 $manager->flush();
                 $this->displaySuccess($successfulText);

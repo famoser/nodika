@@ -52,7 +52,7 @@ class EventController extends BaseApiController
         $myForm = $this->handleCreateForm(
             $request,
             $event,
-            function ($manager) use ($event, $translator) {
+            function ($manager, $entity) use ($event, $translator) {
                 if (!$this->ensureValidDoctorClinicPair($event, $translator)) {
                     return false;
                 }
@@ -60,6 +60,13 @@ class EventController extends BaseApiController
                 /* @var ObjectManager $manager */
                 $eventPast = EventPast::create($event, EventChangeType::CREATED, $this->getUser());
                 $manager->persist($eventPast);
+
+                // set startDate = lastEvent->getEndDate
+                $entity->setStartDateTime($event->getEndDateTime());
+
+                // set endDate = lastEvent->getEndDate + lastEvent duration
+                $duration = $event->getStartDateTime()->diff($event->getEndDateTime());
+                $entity->setEndDateTime((clone $event->getEndDateTime())->add($duration));
 
                 return true;
             }
